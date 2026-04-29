@@ -1,0 +1,13 @@
+# GitHub Actions build matrix for ZMK.
+# Each entry produces one .uf2 artifact.
+#
+# To swap MCU, change `board` (e.g. seeeduino_xiao_ble for XIAO).
+# `settings_reset` is a tiny image used to wipe BLE pairings on first flash
+# or when halves stop seeing each other.
+include:
+  - board: nice_nano_v2
+    shield: corne35_left
+  - board: nice_nano_v2
+    shield: corne35_right
+  - board: nice_nano_v2
+    shield: settings_reset

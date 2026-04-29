@@ -1,0 +1,30 @@
+#include "corne35.dtsi"
+
+/*
+ * RIGHT HALF (peripheral). Mirrored PCB => same MCU pins as left half.
+ * Logical column 0 of the right kscan == "inner index" (mapped to col 5
+ * of the combined transform in corne35.dtsi).
+ */
+
+/ {
+    kscan0: kscan {
+        compatible = "zmk,kscan-gpio-matrix";
+        wakeup-source;
+        diode-direction = "col2row";
+
+        row-gpios
+            = <&pro_micro 2 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>  /* P0.17 */
+            , <&pro_micro 3 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>  /* P0.20 */
+            , <&pro_micro 4 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>  /* P0.22 */
+            , <&pro_micro 5 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>  /* P0.24 */
+            ;
+
+        col-gpios
+            = <&pro_micro 16 GPIO_ACTIVE_HIGH>  /* P1.15 */
+            , <&pro_micro 17 GPIO_ACTIVE_HIGH>  /* P0.02 */
+            , <&pro_micro 18 GPIO_ACTIVE_HIGH>  /* P0.29 */
+            , <&pro_micro 19 GPIO_ACTIVE_HIGH>  /* P0.31 */
+            , <&pro_micro 20 GPIO_ACTIVE_HIGH>  /* P0.15 */
+            ;
+    };
+};

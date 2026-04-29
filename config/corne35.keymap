@@ -1,0 +1,115 @@
+/*
+ * 3x5+3 split keymap migrated from QMK 5x3_3.
+ *
+ * Notes on the conversion:
+ *  - QMK custom oneshot mods become ZMK &sk (sticky-key).
+ *    ZMK's &sk supports stacking, which matches the QMK behaviour.
+ *  - QMK swapper (SW_WIN, SW_TAB) has no built-in ZMK equivalent.
+ *    Falling back to plain &kp LG(TAB) / &kp LC(TAB).
+ *    For the alt-tab-style hold behaviour install the
+ *    https://github.com/nickconway/swapper external module.
+ *  - QMK keycodes whose meaning depends on the OS layout (e.g. KC_LBRC
+ *    interpreted as ',' by the user's macOS layout) are passed through
+ *    unchanged — the OS will produce the same character.
+ *  - tri-layer SYM+NAV -> NUM is expressed via conditional-layers.
+ */
+
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/bt.h>
+
+#define DEF 0
+#define GAM 1
+#define GFN 2
+#define SYM 3
+#define NAV 4
+#define NUM 5
+#define BRK 6
+
+/ {
+    conditional_layers {
+        compatible = "zmk,conditional-layers";
+        tri_sym_nav_num {
+            if-layers = <SYM NAV>;
+            then-layer = <NUM>;
+        };
+    };
+
+    keymap {
+        compatible = "zmk,keymap";
+
+        default_layer {
+            bindings = <
+&kp Q  &kp W  &kp E  &kp R  &kp T          &kp Y  &kp U  &kp I      &kp O    &kp P
+&kp A  &kp S  &kp D  &kp F  &kp G          &kp H  &kp J  &kp K      &kp L    &kp SEMI
+&kp Z  &kp X  &kp C  &kp V  &kp B          &kp N  &kp M  &kp COMMA  &kp DOT  &kp FSLH
+              &mo NAV  &kp SPACE  &kp ESC          &mo SYM  &kp LSHFT  &mo BRK
+            >;
+        };
+
+        gaming_layer {
+            bindings = <
+&kp TAB    &kp Q  &kp W  &kp E  &kp R          &kp Y    &kp U      &kp I      &kp O    &kp P
+&kp LSHFT  &kp A  &kp S  &kp D  &kp F          &kp H    &kp J      &kp K      &kp L    &kp SEMI
+&kp LCTRL  &kp Z  &kp X  &kp C  &kp V          &kp N    &kp M      &kp COMMA  &kp DOT  &kp FSLH
+                  &kp LALT  &kp SPACE  &mo GFN          &to DEF  &kp LSHFT  &kp PSCRN
+            >;
+        };
+
+        gaming_fn_layer {
+            bindings = <
+&kp N5  &kp N1  &kp N2  &kp N3  &kp N4          &kp Y   &kp U   &kp I      &kp O    &kp P
+&kp N0  &kp N6  &kp N7  &kp N8  &kp N9          &kp H   &kp J   &kp K      &kp L    &kp SEMI
+&kp G   &kp J   &kp I   &kp M   &kp T           &kp N   &kp M   &kp COMMA  &kp DOT  &kp FSLH
+                &kp ESC  &kp RET  &trans                &trans  &trans  &trans
+            >;
+        };
+
+        sym_layer {
+            // Row 2 col 1 SCLN = S(LBKT)  -> ; in user's OS layout
+            // Row 3 col 1 BSLS = S(BSLH)  -> | in user's layout
+            // Row 3 col 3 SCLN = S(LBKT)
+            // Row 3 col 4 COMMA = LBKT    -> ,
+            // Row 3 col 7 DOT  = RBKT     -> .
+            // Row 3 col 8 CLN  = S(RBKT)  -> :
+            // Row 3 col 10 SLSH = BSLH    -> /
+            bindings = <
+&kp N1        &kp N2     &kp N3     &kp N4        &kp N5         &kp N6     &kp N7     &kp N8       &kp N9    &kp N0
+&kp LS(LBKT)  &kp GRAVE  &kp APOS   &kp LS(APOS)  &kp MINUS      &kp PLUS   &sk LSHFT  &sk LCTRL    &sk LALT  &sk LGUI
+&kp LS(BSLH)  &none      &kp LS(LBKT) &kp LBKT    &kp UNDER      &kp EQUAL  &kp RBKT   &kp LS(RBKT) &none     &kp BSLH
+                         &trans     &trans        &trans         &trans     &trans     &trans
+            >;
+        };
+
+        nav_layer {
+            // SW_TAB / SW_WIN have no ZMK built-in: fall back to plain combos.
+            bindings = <
+&kp LC(TAB)    &kp LG(TAB)    &kp LC(LS(TAB))  &kp LC(TAB)  &kp ESC      &kp ESC  &kp HOME   &kp END    &kp BSPC  &kp DEL
+&sk LGUI       &sk LALT       &sk LCTRL        &sk LSHFT    &kp RET      &kp RET  &kp LEFT   &kp DOWN   &kp UP    &kp RIGHT
+&kp LC(LEFT)   &kp LC(RIGHT)  &to GAM          &kp PSCRN    &kp TAB      &kp TAB  &kp PG_UP  &kp PG_DN  &none     &none
+                              &trans           &trans       &trans       &trans   &trans     &trans
+            >;
+        };
+
+        num_layer {
+            bindings = <
+&kp KP_N1  &kp KP_N2  &kp KP_N3  &kp KP_N4  &kp KP_N5    &kp KP_N6  &kp KP_N7  &kp KP_N8  &kp KP_N9  &kp KP_N0
+&sk LGUI   &sk LALT   &sk LCTRL  &sk LSHFT  &kp F11      &kp F12    &sk LSHFT  &sk LCTRL  &sk LALT   &sk LGUI
+&kp F1     &kp F2     &kp F3     &kp F4     &kp F5       &kp F6     &kp F7     &kp F8     &kp F9     &kp F10
+                      &trans     &trans     &trans       &trans     &trans     &trans
+            >;
+        };
+
+        brk_layer {
+            // Brackets / Russian-layout helper layer (was QMK _ALT).
+            // RA(.) emits AltGr+key — interpretation depends on OS layout.
+            // QMK had a typo `RALT(KC_SCLN` (missing paren) — assumed RA(SEMI).
+            bindings = <
+&none      &none      &none      &none      &kp LA(T)    &none      &none      &kp LA(I)  &none      &none
+&kp RA(A)  &kp RA(D)  &kp RA(S)  &kp RA(F)  &none        &none      &kp RA(J)  &kp RA(K)  &kp RA(L)  &kp RA(SEMI)
+&none      &none      &none      &none      &none        &none      &kp LA(M)  &none      &none      &none
+                      &trans     &trans     &trans       &trans     &trans     &trans
+            >;
+        };
+    };
+};

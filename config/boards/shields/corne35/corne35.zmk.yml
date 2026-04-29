@@ -1,0 +1,12 @@
+file_format: "1"
+id: corne35
+name: corne35
+type: shield
+url: ""
+requires: [pro_micro]
+exposes: [i2c_oled]
+features:
+  - keys
+siblings:
+  - corne35_left
+  - corne35_right

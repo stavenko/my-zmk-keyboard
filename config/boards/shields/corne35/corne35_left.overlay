@@ -1,0 +1,39 @@
+#include "corne35.dtsi"
+
+/*
+ * LEFT HALF (central, USB-connected).
+ *
+ * Pin choice rationale (nRF52840 / nice!nano-compatible):
+ *   - Avoid P0.00/P0.01 (LFCLK 32.768 kHz crystal — required for BLE).
+ *   - Avoid P0.09/P0.10 (NFC pins, reserved by default).
+ *   - Avoid P0.04 (battery sense via AIN2 on nice!nano).
+ *   - Avoid P0.13 (VCC power-switch on nice!nano).
+ *
+ * Rows go on HF pins (P0.17/P0.20/P0.22/P0.24); cols are mostly LF
+ * which is fine for a slow keyboard scan but unsuitable for I2C/SPI.
+ *
+ * diode-direction = "col2row" => diode anode on column, cathode on row.
+ */
+
+/ {
+    kscan0: kscan {
+        compatible = "zmk,kscan-gpio-matrix";
+        wakeup-source;
+        diode-direction = "col2row";
+
+        row-gpios
+            = <&pro_micro 2 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>  /* P0.17 */
+            , <&pro_micro 3 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>  /* P0.20 */
+            , <&pro_micro 4 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>  /* P0.22 */
+            , <&pro_micro 5 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>  /* P0.24 */
+            ;
+
+        col-gpios
+            = <&pro_micro 16 GPIO_ACTIVE_HIGH>  /* P1.15 */
+            , <&pro_micro 17 GPIO_ACTIVE_HIGH>  /* P0.02 */
+            , <&pro_micro 18 GPIO_ACTIVE_HIGH>  /* P0.29 */
+            , <&pro_micro 19 GPIO_ACTIVE_HIGH>  /* P0.31 */
+            , <&pro_micro 20 GPIO_ACTIVE_HIGH>  /* P0.15 */
+            ;
+    };
+};

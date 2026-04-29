@@ -1,0 +1,23 @@
+if SHIELD_CORNE35_LEFT
+
+config ZMK_KEYBOARD_NAME
+    default "corne35"
+
+config ZMK_SPLIT_ROLE_CENTRAL
+    default y
+
+endif
+
+if SHIELD_CORNE35_RIGHT
+
+config ZMK_KEYBOARD_NAME
+    default "corne35 right"
+
+endif
+
+if SHIELD_CORNE35_LEFT || SHIELD_CORNE35_RIGHT
+
+config ZMK_SPLIT
+    default y
+
+endif
